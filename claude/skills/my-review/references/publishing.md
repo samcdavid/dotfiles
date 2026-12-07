@@ -37,6 +37,8 @@ Comments on the Linear issues that cover a finding. Each needs:
 - `issueId` — the issue identifier (e.g. `ABC-123`)
 - `body` — the drafted comment, as Markdown with real newlines (no `\n` escapes)
 
+Potential Follow-up Issues belong to none of these categories. Leave them in the conversation and post one only if I ask.
+
 ### Thread Replies
 Responses to existing review comments. Each needs:
 - `comment_id` — the numeric ID of the **top-level** comment in the thread (NOT a reply's ID)

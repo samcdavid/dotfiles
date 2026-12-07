@@ -9,6 +9,7 @@ Target: `$ARGUMENTS` (a PR number or URL; empty means the current branch's PR). 
 This is a closure check, not another review. Full re-reviews keep finding something new and drift from the ticket, so these limits are the point:
 - Code unchanged since my last review is closed. Raise nothing about it unless it is a security or data-loss problem.
 - Raise a new finding only if it survives `my-review/references/importance-filter.md` at `strict`. A real nit nobody raised stays unraised and unlisted.
+- Suggest no scope increases. Apply the Scope gate in `my-review/references/importance-filter.md`: fixing what the change broke is in scope; UI tweaks, enhancements beyond the requirements, and work another issue scopes are not. A new finding of that kind stays unraised; an existing ask of that kind is Out of scope (below).
 - No `review-orchestrator`, research subagents, or lens fan-out.
 - Read-only: follow the PR hard constraints in `my-review/SKILL.md` Step 1 (never check out the branch), and post nothing.
 
@@ -20,6 +21,7 @@ This is a closure check, not another review. Full re-reviews keep finding someth
 - **Addressed**: the change removes the cause the reviewer named, their way or an equivalent. A silenced symptom doesn't count: a lint suppression, a skipped or loosened test, a catch-all rescue, one call site fixed of several, or a reply with no change when a change was asked.
 - **Pushback holds / fails**: check the author's reasoning against code and docs. Evidence-based pushback is accepted; a bare claim on a correctness or security item is verified, not trusted.
 - **Superseded**: the code was removed or rewritten, so the comment no longer applies.
+- **Out of scope**: the ask is a scope increase, so it is not open: draft no comment for it, and it never holds the verdict.
 - **Partial / Not addressed**: say in one sentence what's missing.
 
 **Delta check.** Only the delta, only these questions, with one `rg` or LSP pass for callers of any changed signature:
@@ -30,6 +32,6 @@ This is a closure check, not another review. Full re-reviews keep finding someth
 
 Say what you checked even when clean, so "clean" means looked.
 
-**Verdict.** APPROVE: every blocking item is Addressed, Superseded, or its pushback holds, and the delta check is clean; open non-blocking items don't hold it. COMMENT: only non-blocking items are open, or something couldn't be verified. REQUEST_CHANGES: a blocking item is open, or the delta introduced a blocker. For REQUEST_CHANGES only, run `adversarial-debate` once on the blockers, and check any "doesn't exist" DROP against the diff (it reads the working tree, per `my-review/gotchas.md`).
+**Verdict.** APPROVE: every blocking item is Addressed, Superseded, Out of scope, or its pushback holds, and the delta check is clean; open non-blocking items don't hold it. COMMENT: only non-blocking items are open, or something couldn't be verified. REQUEST_CHANGES: a blocking item is open, or the delta introduced a blocker. For REQUEST_CHANGES only, run `adversarial-debate` once on the blockers, and check any "doesn't exist" DROP against the diff (it reads the working tree, per `my-review/gotchas.md`).
 
-**Output.** The verdict in one sentence, then a table (#, from, where, ask, status, evidence), then the delta check (one line per question), then "Still open": each blocker and what it needs. Draft one short comment per open item and a short review body, and list my own threads that are now addressed so I can resolve them. Post only when I say so, following `my-review/references/publishing.md`.
+**Output.** The verdict in one sentence, then a table (#, from, where, ask, status, evidence), then the delta check (one line per question), then "Still open": each blocker and what it needs. An Out of scope ask that no issue covers and that merits a ticket goes under "Potential follow-up issues": a proposed title, one line of why, and what you searched, for me to file or ignore, with no comment drafted. Draft one short comment per open item and a short review body, and list my own threads that are now addressed so I can resolve them. Post only when I say so, following `my-review/references/publishing.md`.

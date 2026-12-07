@@ -72,7 +72,7 @@ Assign one verdict per finding:
 |---------|------|
 | **KEEP** | Impact is Production/User/System OR cost-of-inaction is Unrecoverable/Hard. Confidence is Verified or Plausible. Worth raising/addressing now. |
 | **DOWNGRADE** | Real concern but lower severity than originally labeled. Move blocking → non-blocking, or finding → question. |
-| **DEFER** | Real and verified, but cost-of-action is high and cost-of-inaction is low/recoverable. Capture as follow-up, don't act now. |
+| **DEFER** | Real and verified, but cost-of-action is high and cost-of-inaction is low/recoverable; or a scope increase no issue covers (see Scope gate). Capture as follow-up, don't act now. |
 | **DROP** | Low impact AND cheap to fix later, OR speculative without verification, OR pure preference. Don't raise/address. |
 
 ### Bar rules
@@ -90,6 +90,18 @@ Apply the chosen bar level as a tie-breaker on borderline cases:
 - Findings already raised in existing review threads → DROP (duplicate noise).
 - Findings the original response itself labeled as nits or questions with no action → DROP unless they cross the bar on review.
 - A KEEP item must be one you would defend if challenged — if you can't articulate the bug/loss/break in one sentence, downgrade it.
+
+### Scope gate (any bar, including `loose`)
+
+We build lean, MVP-first. A finding is in scope only if it asks for what the change's own issue and the repo docs already call for, or for what makes this change correct and safe: a bug, security issue, or regression the change introduces or worsens, or a requirement it misses. A defect in new UI is a bug, not a tweak.
+
+Anything else is a **scope increase**: a UI tweak (layout, copy, styling, extra states) the requirements and design don't call for; an enhancement or generalization beyond the requirement (new options, abstractions, caching, handling for inputs that can't occur); or work another issue already scopes. A scope increase is never KEEP or DOWNGRADE, never blocking, and never affects a verdict.
+
+- An existing issue covers it → DROP, citing that issue as the reason.
+- No issue covers it and it is worth a ticket → DEFER as a potential follow-up: a proposed issue title and one line on why, with no fix for this change.
+- Otherwise → DROP.
+
+To find a covering issue, start with the change's issue, its parent and sub-issues, and the siblings in its milestone and project; then search the team's issues for the behavior. Read a candidate's comments too. An issue in any state covers it only when its description, acceptance criteria, or comments name this specific work, not just the same area. Security and data-loss findings never fall under this gate; the last bullet under Guidelines governs them.
 
 ## Step 4 — Cross-Check for Calibration
 

@@ -165,7 +165,7 @@ If the orchestrator returns an `## Error` block naming a missing input, surface 
 
 ## Step 4 — Targeted Questions
 
-If the orchestrator returned a `### Targeted Questions` block, ask them. The point is to catch things where the situation depends on context only I have.
+If the orchestrator returned a `### Targeted Questions` block, ask them. The point is to catch things where the situation depends on context only I have. Drop any question that only asks whether to add something beyond the requirements; that is a scope increase in question form (Step 6, Scope gate).
 
 ### After I answer — challenge my answers
 
@@ -229,6 +229,11 @@ Take the orchestrator's output + user answers + any FLAGged answers from Step 4,
 **Finding:** [What's wrong and why it matters]
 **Tracked in:** [ISSUE-ID — title](url) — [one line: what in the issue covers this]
 **Comment for the issue:** [the drafted Linear comment, held until I say to post]
+
+### Potential Follow-up Issues
+[Scope increases no existing issue covers, from the Scope gate in Step 6. Omit if none.]
+
+- **[Proposed issue title]** — [one line: what and why it merits a ticket]. *Checked:* [the issues and searches that found nothing covering it]
 
 ### Security Deep-Dive
 [Only if the orchestrator returned this block — skip otherwise]
@@ -294,6 +299,12 @@ Apply the returned verdicts:
 - **DEFER** → move to a follow-up note rather than a review comment
 - **DROP** → remove entirely and add a one-line entry to "Dropped Findings" with the reason
 
+### Scope gate
+
+We build lean, MVP-first. The filter's Scope gate applies to every surviving finding and question, the orchestrator's non-blocking suggestions included, at every bar: a scope increase is never raised on the PR. Fixing a bug, security issue, or regression this change introduces is not one.
+
+A scope increase worth a ticket that no existing issue covers goes under **Potential Follow-up Issues**, with what you searched, for me to file or ignore. Do not create the issue, draft a PR comment for it, or let it affect the verdict. One that an issue covers is dropped, citing that issue.
+
 ### Blocking bar
 
 The checklists and gotchas name blocking *candidates*; this step decides what actually blocks. A finding stays **blocking** only if it is a verified bug, a security issue, or a regression. **Verified** means you traced it in the diff or at PR HEAD to a concrete input or state that goes wrong, or a test or check shows it; "could" and "might" don't count. A **regression** is behavior that worked before this change and no longer does.
@@ -317,6 +328,7 @@ After applying verdicts, confirm:
 - [ ] Every blocking finding is a verified bug, security issue, or regression
 - [ ] Every covered finding names an open downstream issue that covers it, and none is still under Blocking Issues
 - [ ] Every surviving finding passed the importance filter
+- [ ] No finding or question asks for a scope increase; every potential follow-up is uncovered by any issue and sits only under Potential Follow-up Issues
 - [ ] No comment duplicates anything already raised in existing review threads
 - [ ] Findings are grounded in the diff (or the orchestrator's subagent research), not assumptions
 - [ ] Dropped Findings section captures what was filtered out, with reasons
@@ -337,7 +349,7 @@ Choose a verdict for the published review and adversarially challenge it. **Alwa
 
 ### Propose a verdict
 
-Pick one based on the surviving findings. Human acknowledgements and covered findings don't count toward the verdict in either direction; the review carries them as inline comments whatever the verdict, an APPROVE included.
+Pick one based on the surviving findings. Human acknowledgements and covered findings don't count toward the verdict in either direction; the review carries them as inline comments whatever the verdict, an APPROVE included. Potential follow-ups don't count either, and they are not inline comments.
 
 - **APPROVE** — no blocking issues; non-blocking suggestions are minor or absent; nothing the author needs to fix before merge. A change whose only feedback is acknowledgements and covered findings is APPROVE.
 - **COMMENT** — non-blocking suggestions or open questions worth raising, but no blocking issue; also the right choice when context was insufficient to fully verify the change (e.g. PR already merged before review, dependency on another PR). A finding that reads as must-fix but isn't a verified bug, security issue, or regression lands here, not in REQUEST_CHANGES.
@@ -379,6 +391,7 @@ Prompts the agent should consider:
 - Tests should test what they claim to test — vacuously passing tests are worse than no tests.
 - NEVER re-raise an issue that already exists in the PR conversation — add to it or skip it.
 - Reserve blocking status for verified bugs, security issues, and regressions — do not over-block on style, preference, or work a follow-up issue already covers.
+- Build lean. Never suggest a scope increase: UI tweaks, enhancements beyond the requirements, or work another issue scopes. See the Scope gate in Step 6.
 
 ## References
 
