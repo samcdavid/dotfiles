@@ -367,6 +367,7 @@ Prompts the agent should consider:
 - Explicitly label severity on every comment: **Bug:**, **Suggestion (non-blocking):**, **Question:**, **Nit:**, **Noted (tracked in ISSUE-ID, not blocking):**.
 - Ask rather than demand for things where the author may have context you lack — phrase as "Should we...?", "Could we...?", "WDYT of...?" rather than directives.
 - Phrase a bug for the author to confirm against the requirement: say what the code does, what the requirement or docs say, and ask whether they disagree. It stays a claim until the author and the requirement settle it, which is why it earns COMMENT, not REQUEST_CHANGES.
+- Write each finding in short, active sentences, one claim per sentence. If this conflicts with the two bullets above (ask rather than demand; a bug stays a claim for the author to confirm), those win. Never alter a quoted identifier, path, or condition.
 - Focus on SUBSTANCE — don't bikeshed formatting, naming, or style unless genuinely confusing.
 - Cross-service boundaries deserve extra scrutiny — this is where subtle bugs hide.
 - Tests should test what they claim to test — vacuously passing tests are worse than no tests.
