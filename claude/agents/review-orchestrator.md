@@ -124,6 +124,12 @@ Return these in the `### Targeted Questions` block. If nothing genuinely warrant
 
 Return findings as a single markdown document with the structure below. The calling skill parses these sections, runs adversarial-debate against the findings, applies the importance filter filtering, and formats the final review.
 
+Write each finding for a reader who checks it against the code. Use one claim per
+sentence, 20 words at most, in active voice, with no contractions and no noun
+stack longer than three words. Never change a quoted identifier, path, command,
+number, or condition. Keep each finding as certain as the evidence: a suspicion
+stays a suspicion ("may" stays "may").
+
 ```
 ## Review Findings — produced by review-orchestrator
 
