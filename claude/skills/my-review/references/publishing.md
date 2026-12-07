@@ -28,7 +28,7 @@ File/line specific findings that should appear as inline review comments in the 
 - `side` — `RIGHT` for added/modified lines (most common), `LEFT` for deleted lines
 - `body` — the comment text in markdown
 
-Every human acknowledgement from the review is an inline comment here, with any event including `APPROVE`. Drop one only if I say so.
+When the review has three or fewer human acknowledgements, each is an inline comment here, with any event including `APPROVE`. When it has more, none is: they are the list in the review body. Drop one only if I say so.
 
 Every covered finding is an inline comment too, labeled `**Noted (tracked in ISSUE-ID, not blocking):**` with the issue link and no fix block, again with any event. If its line isn't in the diff, put it in the review body instead.
 
@@ -46,7 +46,7 @@ Responses to existing review comments. Each needs:
 
 ### Review Body
 The top-level review summary. Includes:
-- `body` — overall review markdown text
+- `body` — overall review markdown text, with the review's numbered Questions for the author (less any I excluded) and, when there are more than three, the human acknowledgements list
 - `event` — one of `APPROVE`, `REQUEST_CHANGES`, or `COMMENT`
 
 ## Step 2 — Validate Before Formatting

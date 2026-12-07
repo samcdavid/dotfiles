@@ -333,7 +333,7 @@ summary{cursor:pointer;font-weight:600}
 </div>
 
 <h2>Needs your confirmation</h2>
-<p class="sub">Not defects, and they never change the verdict. A person has to confirm each of these because the repo can't show the answer, so each has a comment in the review below unless a thread already asks it. A note says where a thread already asks, or the author has already answered.</p>
+<p class="sub">Not defects. Three or fewer never hold back the verdict: a person has to confirm each because the repo can't show the answer, so each has a comment in the review below unless a thread already asks it. More than three are listed together in the review body instead, and the suggested review is not Approve. A note says where a thread already asks, or the author has already answered.</p>
 <ul class="ctx" id="acks">
   <li id="A1"><span class="src">modified-existing-test</span><b>Changed an existing copy test's expectation.</b> Confirm the changed expectation is intentional and still protects the behavior. <span class="vs raised">already asked</span><a href="https://github.com/OWNER/REPO/pull/123#discussion_r1000002">thread</a> <code><a class="gh" href="https://github.com/OWNER/REPO/pull/123/files#diff-dfb3574ed84ab0323c8693dedf14e56bdee61d66b615864028a8e0f8f3336dc1R88" target="_blank" rel="noopener noreferrer">test/questions_test.exs:88</a></code></li>
   <li id="A2"><span class="src">lint-suppression</span><b>New <code>credo:disable</code> on the insert in <code>duplicate/1</code>.</b> Confirm the suppression is needed and why. <code><a class="gh" href="https://github.com/OWNER/REPO/pull/123/files#diff-f66822bd5989663ae57f72d97a3d43e0cb4ad7ee8c8a72f29890fa38344befe4R126" target="_blank" rel="noopener noreferrer">lib/questions.ex:126</a></code></li>
@@ -648,7 +648,6 @@ summary{cursor:pointer;font-weight:600}
           function riskCard(id) { var b = document.getElementById(id); return b && b.classList.contains('risk') ? b : null; }
           if (!why.trim()) problems.push('The suggested review type gives no reason.');
           if (sg.event === 'REQUEST_CHANGES' && !blockers.length) problems.push('Request changes names no blocking risk.');
-          if (sg.event !== 'REQUEST_CHANGES' && blockers.length) problems.push('Only a request for changes lists blocking risks.');
           blockers.forEach(function (id) {
             if (!riskCard(id)) problems.push(id + ' is named as blocking but is not a risk on this page.');
           });
@@ -674,10 +673,16 @@ summary{cursor:pointer;font-weight:600}
             else spots[spot] = n + 1;
           }
         });
-        Array.prototype.forEach.call(document.querySelectorAll('#acks li:not(.none)'), function (li) {
+        var needed = Array.prototype.filter.call(document.querySelectorAll('#acks li:not(.none)'), function (li) {
           var asked = li.querySelector('.vs.raised');
-          if (asked && /already asked/i.test(asked.textContent)) return;
-          if (!noted[li.id]) problems.push((li.id || 'A confirmation item') + ' has no comment in the review draft. Every confirmation gets one unless a thread already asks it.');
+          return !(asked && /already asked/i.test(asked.textContent));
+        });
+        needed.forEach(function (li) {
+          var who = li.id || 'A confirmation item';
+          if (needed.length > 3) {
+            if (noted[li.id]) problems.push(who + ' has an inline comment, but with more than three confirmations they all go in the review body.');
+            else if (bodyText.indexOf('**' + li.id + '**') < 0) problems.push(who + ' is not listed in the review body. With more than three confirmations they all are.');
+          } else if (!noted[li.id]) problems.push(who + ' has no comment in the review draft. With three or fewer, each gets one unless a thread already asks it.');
         });
       }
     }

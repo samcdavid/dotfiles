@@ -17,7 +17,7 @@ Review $ARGUMENTS with `my-review` and present the result as one HTML page, endi
 **Review.** Follow `my-review/SKILL.md` on the same target, Steps 1 to 7, with three changes:
 - Security and Architecture always run, alongside the lenses its triage picks.
 - Add the entry-point drift you found (a `bespoke` plus `new` row, a rule applied on one path and not the others) to its findings before Step 6, so it is challenged and filtered like the rest.
-- Don't stop for Targeted Questions or publish: log the questions as its auto-mode does, and let the page post the review.
+- Don't publish: the page posts the review.
 
 After Step 6, drop what the product doesn't support, as `references/context.md` says.
 

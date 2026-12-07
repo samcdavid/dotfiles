@@ -1,14 +1,14 @@
 ---
 effort: xhigh
 name: my-review
-description: Rigorous code review modeled on OSS standards. Reviews local changes or GitHub PRs for correctness, cross-service contracts, idempotency, test fidelity, and performance. De-duplicates against existing review comments. Delegates deep investigation and systematic review to the `review-orchestrator` agent; keeps interactive triage, targeted questions, and verdict in the main conversation.
+description: Rigorous code review modeled on OSS standards. Reviews local changes or GitHub PRs for correctness, cross-service contracts, idempotency, test fidelity, and performance. De-duplicates against existing review comments. Delegates deep investigation and systematic review to the `review-orchestrator` agent; keeps triage and the verdict in the main conversation.
 ---
 
 # Code Review
 
 Perform a thorough, high-quality code review. Works on local changes (unstaged/staged/committed) or GitHub pull requests.
 
-The heavy lifting (parallel research subagents + systematic checklist application + lens-specific deep-dives) runs inside the `review-orchestrator` agent. This skill stays in the main window only for what genuinely needs you: triage confirmation, targeted questions, adversarial passes, and verdict choice.
+The heavy lifting (parallel research subagents + systematic checklist application + lens-specific deep-dives) runs inside the `review-orchestrator` agent. This skill stays in the main window only for what genuinely needs you: triage confirmation, adversarial passes, and verdict choice.
 
 ## Getting Started
 
@@ -108,13 +108,13 @@ Always look for requirements, not only when a ticket is linked. Build one `requi
 
 Leave staging verification out of the checklist, such as a ticket's "verify in staging" criterion. QA owns it, so it is never a finding or a reason to withhold APPROVE.
 
-When Linear and the docs disagree, or the change contradicts the docs, raise it as a Targeted Question naming both sources. When the change alters behavior the docs describe and doesn't update them, that's a non-blocking finding. If neither source has anything, say so in triage and ask me once for the source of truth before treating the review as requirements-free.
+When Linear and the docs disagree, or the change contradicts the docs, raise it as a Targeted Question naming both sources. When the change alters behavior the docs describe and doesn't update them, that's a non-blocking finding. If neither source has anything, say so in triage and add a Question asking the author where the requirements live (Step 4); review without them meanwhile.
 
 Activate the **PM** lens whenever the checklist has entries.
 
 ### Human acknowledgements
 
-Scan the diff for the triggers in `references/human-acknowledgement.md` and draft one inline comment per trigger. These never change the verdict and are always included in the review, whatever the verdict.
+Scan the diff for the triggers in `references/human-acknowledgement.md` and draft one comment per trigger, placed as that file says: inline when there are three or fewer, none of which holds back an APPROVE; one list in the review body when there are more, which rules out APPROVE (Step 7).
 
 ### Tracer triggers
 
@@ -163,37 +163,17 @@ The orchestrator spawns research subagents (`codebase-analyzer`, `codebase-patte
 
 If the orchestrator returns an `## Error` block naming a missing input, surface it and stop — do not try to review with incomplete inputs.
 
-## Step 4 — Targeted Questions
+## Step 4 — Questions for the Author
 
-If the orchestrator returned a `### Targeted Questions` block, ask them. The point is to catch things where the situation depends on context only I have. Drop any question that only asks whether to add something beyond the requirements; that is a scope increase in question form (Step 6, Scope gate).
+Questions raised during review are for the author to clarify, not for me. Don't pause to ask me any. Turn each Targeted Question from the orchestrator, each finding downgraded to a question, and any other open question into a numbered entry for the review's **Questions** section, worded to the author ("Could you clarify...?") even when the orchestrator phrased it for me. I include or exclude each when I edit the review before it is posted.
 
-### After I answer — challenge my answers
+Drop a question that only asks whether to add something beyond the requirements; that is a scope increase in question form (Step 6, Scope gate). A question never blocks: only a verified defect does.
 
-Once I respond, spawn the **adversarial-debate** agent to challenge *my* answers. This is a separate pass from the Step 6 finding challenge — the target here is my context, not the assistant's findings.
-
-Pass to the agent:
-- The original question + the investigation context that surfaced it (diff, relevant files, orchestrator findings)
-- My answer
-
-The agent returns a verdict per answer:
-- **ACCEPT** — answer holds up; move on
-- **PROBE_FURTHER** — answer has gaps, unverified claims, or optimism bias; the agent supplies a follow-up question to ask me
-- **FLAG** — answer reveals a real risk (e.g., "we didn't actually check that", "no, that team wasn't told") that should become a finding
-
-Apply the verdicts:
-- ACCEPT → record the answer and proceed
-- PROBE_FURTHER → ask me the follow-up question; re-run adversarial debate on the new answer (max 2 cycles, then accept or flag)
-- FLAG → record as a structured finding (it will get its own adversarial pass in Step 6 along with every other finding)
-
-### When to skip
-
-If the orchestrator returned no `### Targeted Questions` block, skip this step entirely.
-
-If I've authorized auto-mode (or said "no questions, just review"), log these as a **Questions** section in the final review output (Step 5) instead of pausing. The post-answer adversarial pass is also skipped in this mode — there are no answers to challenge.
+If the orchestrator returned no `### Targeted Questions` block and nothing else is open, skip this step.
 
 ## Step 5 — Format the Review
 
-Take the orchestrator's output + user answers + any FLAGged answers from Step 4, and structure the review as follows:
+Take the orchestrator's output and the Step 4 questions, and structure the review as follows:
 
 ```markdown
 ## Review: [Brief description of what the change does]
@@ -254,10 +234,10 @@ Take the orchestrator's output + user answers + any FLAGged answers from Step 4,
 [Only if the orchestrator returned this block — skip otherwise]
 
 ### Human Acknowledgements
-[Every trigger from Step 2, each as its prepared inline comment with `path:line`. In local mode, the "Pending before PR" checklist. Omit only if none fired.]
+[Every trigger from Step 2. Three or fewer: each as its prepared inline comment with `path:line`. More than three: one list here in the body, each with `path:line` and its ask, and no inline comments. In local mode, the "Pending before PR" checklist. Omit only if none fired.]
 
 ### Questions
-- [Genuine clarifying questions — things where the author has context you don't]
+1. [Numbered, addressed to the author: a clarification only they can give. I include or exclude each before posting.]
 
 ### What's Good
 - [Specific positive callouts — not filler, real recognition of good decisions]
@@ -270,7 +250,7 @@ Take the orchestrator's output + user answers + any FLAGged answers from Step 4,
 
 **Always** spawn the **adversarial-debate** agent to challenge every finding before presenting the review. Never skip this step.
 
-Format all blocking issues and non-blocking suggestions (including any FLAGged from Step 4) as structured findings and pass them to the agent along with:
+Format all blocking issues and non-blocking suggestions as structured findings and pass them to the agent along with:
 - The PR diff
 - The file paths referenced in findings
 - The requirements checklist (if built in Step 2)
@@ -349,11 +329,11 @@ Choose a verdict for the published review and adversarially challenge it. **Alwa
 
 ### Propose a verdict
 
-Pick one based on the surviving findings. Human acknowledgements and covered findings don't count toward the verdict in either direction; the review carries them as inline comments whatever the verdict, an APPROVE included. Potential follow-ups don't count either, and they are not inline comments.
+Pick one based on the surviving findings, and lean toward approving. Non-blocking suggestions, questions, covered findings, potential follow-ups, and up to three human acknowledgements never hold an APPROVE back. The review carries covered findings and up to three acknowledgements as inline comments whatever the verdict, an APPROVE included; potential follow-ups are not inline comments.
 
-- **APPROVE** — no blocking issues; non-blocking suggestions are minor or absent; nothing the author needs to fix before merge. A change whose only feedback is acknowledgements and covered findings is APPROVE.
-- **COMMENT** — non-blocking suggestions or open questions worth raising, but no blocking issue; also the right choice when context was insufficient to fully verify the change (e.g. PR already merged before review, dependency on another PR). A finding that reads as must-fix but isn't a verified bug, security issue, or regression lands here, not in REQUEST_CHANGES.
-- **REQUEST_CHANGES** — only when a surviving blocking issue is a verified bug, a security issue, or a regression that no follow-up issue covers. A missing requirement, convention, design objection, unverified risk, or preference is never enough; use COMMENT.
+- **APPROVE** — no blocking issue, no more than three acknowledgements, and nothing below that calls for COMMENT. A change whose only feedback is non-blocking suggestions, questions, three or fewer acknowledgements, and covered findings is APPROVE.
+- **COMMENT** — the default whenever a blocking issue survives, including a verified bug or regression. Also right when context was insufficient to fully verify the change (e.g. PR already merged before review, dependency on another PR). More than three acknowledgements rule out APPROVE: use COMMENT and list them all in the review body. It may replace an APPROVE when the change introduces a new integration (a new external service, third-party API, or cross-service contract), even if nothing blocks.
+- **REQUEST_CHANGES** — the bar is VERY HIGH: a surviving blocking issue that is a verified security issue or data-loss issue, which no follow-up issue covers. Any other finding, however blocking, gets COMMENT: a bug, regression, missing requirement, convention, design objection, unverified risk, or preference.
 
 ### Challenge the proposed verdict
 
@@ -368,16 +348,16 @@ The agent challenges in **both directions** and returns:
 - **DE-ESCALATE** — proposed verdict is too harsh. Bump down with reason.
 
 Prompts the agent should consider:
-- Is this verdict too soft? Did you miss a blocker hiding in the non-blocking suggestions or deep-dive subsections?
-- Is this verdict too harsh? Are the blocking issues actually blocking, or are you over-blocking on preference / style / "I'd write it differently"? Is each one a *verified* bug, security issue, or regression?
+- Is this verdict too soft? Did you miss a blocker hiding in the non-blocking suggestions or deep-dive subsections, or a verified security or data-loss issue?
+- Is this verdict too harsh? Is an APPROVE held back by something that isn't a blocking issue, or is a COMMENT or REQUEST_CHANGES resting on preference / style / "I'd write it differently"? Is each blocking issue a *verified* bug, security issue, or regression?
 - For each covered finding: does the linked issue really cover it, or is the follow-up a stretch to avoid blocking? Is it open, downstream, and specific to this behavior?
 - If APPROVE: does every blocking-class category (correctness, security, contracts, migrations, requirements) have at least one piece of evidence it was actually checked?
-- If REQUEST_CHANGES: is the worst finding a verified bug, security issue, or regression, or just a should-fix?
+- If REQUEST_CHANGES: is the worst finding a verified security or data-loss issue, or is it a bug, regression, or should-fix that belongs in a COMMENT?
 
 ### Apply the verdict on the verdict
 
 - **KEEP** → write the verdict at the top of the Step 5 output as proposed
-- **ESCALATE** / **DE-ESCALATE** → adopt the agent's recommended verdict and write a one-sentence rationale that names what tipped it. Escalate to REQUEST_CHANGES only on a verified bug, security issue, or regression; otherwise cap at COMMENT.
+- **ESCALATE** / **DE-ESCALATE** → adopt the agent's recommended verdict and write a one-sentence rationale that names what tipped it. Escalate to REQUEST_CHANGES only on a verified security or data-loss issue; otherwise cap at COMMENT.
 - A coverage claim the agent shows doesn't hold → return that finding to its tier (blocking if it meets the Step 6 bar, else non-blocking), drop its drafted issue comment, and re-propose the verdict.
 
 ## Guidelines

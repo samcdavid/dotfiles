@@ -1,9 +1,10 @@
 # Human Acknowledgements
 
 Some changes need a person to confirm something the repo can't show. They are
-not defects. They **never** change the verdict: an otherwise clean PR is still
-APPROVE. But every one of them **always** gets an inline comment, whatever the
-verdict.
+not defects. Three or fewer **never** hold back the verdict: an otherwise clean
+PR is still APPROVE, and each gets an inline comment, whatever the verdict.
+More than three go together in the review body with no inline comments, and
+the verdict can't be APPROVE (use COMMENT).
 
 ## Triggers
 
@@ -24,12 +25,15 @@ helpers only new tests use) never fire.
 
 ## Rules
 
-- One inline comment per trigger, anchored on its changed line. A deleted line
+- One comment per trigger, anchored on its changed line. A deleted line
   uses `side: LEFT`. Group adjacent lines of the same category into one
   comment with `start_line`.
 - Skip a trigger only when an existing thread on that line already asks the
   same thing, including one from an earlier `my-review`. Deduplication is not
   confirmation.
+- Count the comments that remain after grouping and skipping. Three or fewer
+  post inline. More than three post as one list in the review body, each
+  entry its `path:line` and its ask, and none inline.
 - They bypass the adversarial challenge and the importance filter. The same
   line can also carry a real finding (an unsafe migration, a weakened test);
   that finding goes through the normal path.
