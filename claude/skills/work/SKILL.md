@@ -24,6 +24,12 @@ Branch:
 ## Next       — the single next action
 ```
 
+Write the file for a reader with no context. Use one fact or action per sentence,
+20 words at most, in active voice, with no contractions and no noun stack longer
+than three words. Never change identifiers, paths, commands, numbers, or
+conditions. Keep each note as certain as it was ("may" stays "may"). Add nothing
+the code, docs, or task didn't show.
+
 **Understand.** Start from the `README.md` in the repo's `docs/guides/` and the app's
 `docs/guides/<app>/README.md` for conventions, and the product area's folder
 under `docs/` for domain context. Read only what's relevant, then the code. If
