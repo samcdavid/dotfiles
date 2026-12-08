@@ -167,7 +167,7 @@ If the orchestrator returns an `## Error` block naming a missing input, surface 
 
 Questions raised during review are for the author to clarify, not for me. Don't pause to ask me any. Turn each Targeted Question from the orchestrator, each finding downgraded to a question, and any other open question into a numbered entry for the review's **Questions** section, worded to the author ("Could you clarify...?") even when the orchestrator phrased it for me. I include or exclude each when I edit the review before it is posted.
 
-Drop a question that only asks whether to add something beyond the requirements; that is a scope increase in question form (Step 6, Scope gate). A question never blocks: only a verified defect does.
+A question that only asks whether to add something beyond the requirements is a scope increase in question form: route it through the Step 6 Scope gate instead of listing it here. A question never blocks: only a verified defect does.
 
 If the orchestrator returned no `### Targeted Questions` block and nothing else is open, skip this step.
 
@@ -210,10 +210,15 @@ Take the orchestrator's output and the Step 4 questions, and structure the revie
 **Tracked in:** [ISSUE-ID — title](url) — [one line: what in the issue covers this]
 **Comment for the issue:** [the drafted Linear comment, held until I say to post]
 
-### Potential Follow-up Issues
-[Scope increases no existing issue covers, from the Scope gate in Step 6. Omit if none.]
+### Scope Increases (optional)
+[Suggestions beyond this change's requirements, from the Scope gate in Step 6. None blocks or affects the verdict. Omit if none.]
 
-- **[Proposed issue title]** — [one line: what and why it merits a ticket]. *Checked:* [the issues and searches that found nothing covering it]
+**Not tracked** — raised for the author in the posted review body:
+- **Scope increase (optional):** [what it adds and why it might be worth it] (`path/to/file.ext:LINE` if it has one). Entirely optional: the author decides whether to do it here, file a follow-up, or skip it. *Checked (for me, not posted):* [the issues and searches that found nothing covering it]
+
+**Tracked in an issue** — nothing goes on the PR:
+- **Scope increase (optional):** [what it adds] (`path/to/file.ext:LINE` if it has one). **Tracked in:** [ISSUE-ID — title](url) — [one line: what in the issue covers it]
+  **Comment for the issue:** [the drafted Linear comment, held until I say to post]
 
 ### Security Deep-Dive
 [Only if the orchestrator returned this block — skip otherwise]
@@ -277,13 +282,17 @@ Apply the returned verdicts:
 - **KEEP** → present as-is in the chosen severity tier
 - **DOWNGRADE** → move from blocking to non-blocking, or from finding to question
 - **DEFER** → move to a follow-up note rather than a review comment
+- **SCOPE** → Scope Increases (optional), routed by the Scope gate below
 - **DROP** → remove entirely and add a one-line entry to "Dropped Findings" with the reason
 
 ### Scope gate
 
-We build lean, MVP-first. The filter's Scope gate applies to every surviving finding and question, the orchestrator's non-blocking suggestions included, at every bar: a scope increase is never raised on the PR. Fixing a bug, security issue, or regression this change introduces is not one.
+We build lean, MVP-first, so a suggestion beyond what the change's issue and the repo docs call for is a **scope increase**, as the filter's Scope gate defines it. It never blocks and never affects the verdict, but it is not hidden: label it **Scope increase (optional)** wherever it appears. The gate applies to every surviving finding and question, the orchestrator's non-blocking suggestions included, at every bar. Fixing a bug, security issue, or regression this change introduces is not one, and neither is a missing requirement: those stay findings.
 
-A scope increase worth a ticket that no existing issue covers goes under **Potential Follow-up Issues**, with what you searched, for me to file or ignore. Do not create the issue, draft a PR comment for it, or let it affect the verdict. One that an issue covers is dropped, citing that issue.
+Route each scope increase with the Follow-up coverage test below:
+- **Tracked** (an open downstream issue covers it): draft a comment for that issue and put nothing on the PR. The comment says the review of this PR identified the suggestion, links the PR (the branch in local mode), cites `path:line`, and says what the issue's work could cover. It is a suggestion, not a requirement, and carries no verdict language. If the issue's comments already make the point, draft nothing and say so.
+- **Not tracked**: raise it for the author in the review body, never as an inline comment. Say it is entirely optional and the author's call: do it here, file a follow-up, or skip it. Do not create the issue or write a fix as if it were required.
+- **Only a closed issue names it**: drop it, citing that issue.
 
 ### Blocking bar
 
@@ -293,11 +302,11 @@ Anything else the checklists call blocking — a missing requirement, a conventi
 
 ### Follow-up coverage
 
-For each surviving blocking finding, look for an issue that already covers it. Start with what Step 2 fetched (sub-issues, siblings in the milestone and project, the parent, linked and blocking issues); if nothing there fits, search the team's open issues for the finding's behavior. A finding is **covered** only when all of these hold:
+For each surviving blocking finding and each scope increase, look for an issue that already covers it. Start with what Step 2 fetched (sub-issues, siblings in the milestone and project, the parent, linked and blocking issues); if nothing there fits, search the team's open issues for the finding's behavior. A finding is **covered** only when all of these hold:
 - The issue is open (not Done, Canceled, or Duplicate) and downstream of this change: a sub-issue, sibling, or related issue. Never this PR's own issue, and never an unrelated backlog ticket.
 - Its description, acceptance criteria, or comments name this specific behavior, not just the same area.
 
-A partial match covers only the part it names; the rest stays a finding. A covered finding is no longer blocking. Move it out of Blocking Issues into **Covered by Follow-up Issues**, with the issue link, one line on what covers it, and a drafted comment for that issue.
+A partial match covers only the part it names; the rest stays a finding (or an untracked scope increase). A covered finding is no longer blocking. Move it out of Blocking Issues into **Covered by Follow-up Issues**, with the issue link, one line on what covers it, and a drafted comment for that issue. A covered scope increase stays under **Scope Increases (optional)**, with the same link and comment.
 
 Read the issue's existing comments (`list_comments`) first and draft nothing that already makes the point. The comment links the PR (the branch in local mode), cites `path:line`, and states the case the issue's work must handle. It carries no verdict language. Nothing is posted until I say so (see Never auto-publish).
 
@@ -308,7 +317,9 @@ After applying verdicts, confirm:
 - [ ] Every blocking finding is a verified bug, security issue, or regression
 - [ ] Every covered finding names an open downstream issue that covers it, and none is still under Blocking Issues
 - [ ] Every surviving finding passed the importance filter
-- [ ] No finding or question asks for a scope increase; every potential follow-up is uncovered by any issue and sits only under Potential Follow-up Issues
+- [ ] Every scope increase is labeled **Scope increase (optional)** and sits only under Scope Increases (optional), never under Blocking Issues, Non-blocking Suggestions, or Questions
+- [ ] Every scope increase is routed by coverage: an open downstream issue gets a drafted comment and the PR gets nothing; otherwise the review body raises it as entirely optional
+- [ ] No scope increase is really a bug, security issue, regression, or missing requirement, and none affects the verdict
 - [ ] No comment duplicates anything already raised in existing review threads
 - [ ] Findings are grounded in the diff (or the orchestrator's subagent research), not assumptions
 - [ ] Dropped Findings section captures what was filtered out, with reasons
@@ -329,7 +340,7 @@ Choose a verdict for the published review and adversarially challenge it. **Alwa
 
 ### Propose a verdict
 
-Pick one based on the surviving findings, and lean toward approving. Non-blocking suggestions, questions, covered findings, potential follow-ups, and up to three human acknowledgements never hold an APPROVE back. The review carries covered findings and up to three acknowledgements as inline comments whatever the verdict, an APPROVE included; potential follow-ups are not inline comments.
+Pick one based on the surviving findings, and lean toward approving. Non-blocking suggestions, questions, covered findings, scope increases, and up to three human acknowledgements never hold an APPROVE back. The review carries covered findings and up to three acknowledgements as inline comments whatever the verdict, an APPROVE included; scope increases are never inline comments (untracked ones go in the review body, tracked ones only to their issue).
 
 - **APPROVE** — no blocking issue, no more than three acknowledgements, and nothing below that calls for COMMENT. A change whose only feedback is non-blocking suggestions, questions, three or fewer acknowledgements, and covered findings is APPROVE.
 - **COMMENT** — the default whenever a blocking issue survives, including a verified bug or regression. Also right when context was insufficient to fully verify the change (e.g. PR already merged before review, dependency on another PR). More than three acknowledgements rule out APPROVE: use COMMENT and list them all in the review body. It may replace an APPROVE when the change introduces a new integration (a new external service, third-party API, or cross-service contract), even if nothing blocks.
@@ -350,7 +361,8 @@ The agent challenges in **both directions** and returns:
 Prompts the agent should consider:
 - Is this verdict too soft? Did you miss a blocker hiding in the non-blocking suggestions or deep-dive subsections, or a verified security or data-loss issue?
 - Is this verdict too harsh? Is an APPROVE held back by something that isn't a blocking issue, or is a COMMENT or REQUEST_CHANGES resting on preference / style / "I'd write it differently"? Is each blocking issue a *verified* bug, security issue, or regression?
-- For each covered finding: does the linked issue really cover it, or is the follow-up a stretch to avoid blocking? Is it open, downstream, and specific to this behavior?
+- For each covered finding or tracked scope increase: does the linked issue really cover it, or is the follow-up a stretch to avoid blocking or to avoid raising it? Is it open, downstream, and specific to this behavior?
+- For each scope increase: is it really beyond the requirements, or is it a bug, regression, or missing requirement labeled optional so it escapes the verdict?
 - If APPROVE: does every blocking-class category (correctness, security, contracts, migrations, requirements) have at least one piece of evidence it was actually checked?
 - If REQUEST_CHANGES: is the worst finding a verified security or data-loss issue, or is it a bug, regression, or should-fix that belongs in a COMMENT?
 
@@ -364,7 +376,7 @@ Prompts the agent should consider:
 
 - Every blocking issue MUST include a concrete fix — write the actual replacement code, not a vague description of what to change.
 - Every non-blocking suggestion SHOULD include example code when the alternative isn't obvious.
-- Explicitly label severity on every comment: **Bug:**, **Suggestion (non-blocking):**, **Question:**, **Nit:**, **Noted (tracked in ISSUE-ID, not blocking):**.
+- Explicitly label severity on every comment: **Bug:**, **Suggestion (non-blocking):**, **Question:**, **Nit:**, **Noted (tracked in ISSUE-ID, not blocking):**, **Scope increase (optional):**.
 - Ask rather than demand for things where the author may have context you lack — phrase as "Should we...?", "Could we...?", "WDYT of...?" rather than directives.
 - Phrase a bug for the author to confirm against the requirement: say what the code does, what the requirement or docs say, and ask whether they disagree. It stays a claim until the author and the requirement settle it, which is why it earns COMMENT, not REQUEST_CHANGES.
 - Write each finding in short, active sentences, one claim per sentence. If this conflicts with the two bullets above (ask rather than demand; a bug stays a claim for the author to confirm), those win. Never alter a quoted identifier, path, or condition.
@@ -373,7 +385,7 @@ Prompts the agent should consider:
 - Tests should test what they claim to test — vacuously passing tests are worse than no tests.
 - NEVER re-raise an issue that already exists in the PR conversation — add to it or skip it.
 - Reserve blocking status for verified bugs, security issues, and regressions — do not over-block on style, preference, or work a follow-up issue already covers.
-- Build lean. Never suggest a scope increase: UI tweaks, enhancements beyond the requirements, or work another issue scopes. See the Scope gate in Step 6.
+- Build lean. A scope increase (a UI tweak, an enhancement beyond the requirements, or work another issue scopes) is never a defect: label it **Scope increase (optional)**, keep it out of blocking and the verdict, and route it by the Scope gate in Step 6.
 
 ## References
 

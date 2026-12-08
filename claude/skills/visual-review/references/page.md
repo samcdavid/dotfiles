@@ -11,6 +11,7 @@ The page renders the review `my-review` produced and finds nothing it didn't. Ea
 | Human Acknowledgements | Needs your confirmation, below. |
 | Dropped Findings, DEFERs, and what the context filter drops | Considered and dismissed, a line and a reason chip each (`context.md`). |
 | Questions, What's Good | The review body (`review-draft.md`). |
+| Scope Increases (optional) | Untracked ones go in the review body, tracked ones only in the reply as issue comments (`review-draft.md`). They are not risks, so they get no card and no inline comment. |
 | Verdict and its sentence | The suggested review type (`review-draft.md`). |
 
 **Lenses table.** A row for every lens that ran, `data-lens` set to its lowercase name, Security and Architecture always:

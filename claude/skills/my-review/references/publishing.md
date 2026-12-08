@@ -8,7 +8,7 @@ A PR review must already exist in the conversation context (typically from `/my-
 - A review summary/body
 - File/line specific comments (optional but recommended)
 - A review decision (APPROVE, REQUEST_CHANGES, or COMMENT)
-- Drafted follow-up issue comments, if the review has a "Covered by Follow-up Issues" section
+- Drafted follow-up issue comments, if the review has a "Covered by Follow-up Issues" section or tracked Scope Increases
 
 ## Getting Started
 
@@ -33,11 +33,11 @@ When the review has three or fewer human acknowledgements, each is an inline com
 Every covered finding is an inline comment too, labeled `**Noted (tracked in ISSUE-ID, not blocking):**` with the issue link and no fix block, again with any event. If its line isn't in the diff, put it in the review body instead.
 
 ### Follow-up Issue Comments
-Comments on the Linear issues that cover a finding. Each needs:
+Comments on the Linear issues that cover a finding or a scope increase. Each needs:
 - `issueId` — the issue identifier (e.g. `ABC-123`)
 - `body` — the drafted comment, as Markdown with real newlines (no `\n` escapes)
 
-Potential Follow-up Issues belong to none of these categories. Leave them in the conversation and post one only if I ask.
+A tracked scope increase gets only its issue comment: nothing about it goes on the PR.
 
 ### Thread Replies
 Responses to existing review comments. Each needs:
@@ -46,7 +46,7 @@ Responses to existing review comments. Each needs:
 
 ### Review Body
 The top-level review summary. Includes:
-- `body` — overall review markdown text, with the review's numbered Questions for the author (less any I excluded) and, when there are more than three, the human acknowledgements list
+- `body` — overall review markdown text, with the review's numbered Questions for the author (less any I excluded), the untracked Scope Increases (optional) as a list (less any I excluded), each item keeping its **Scope increase (optional):** label and its note that the author decides, and, when there are more than three, the human acknowledgements list. Leave out the *Checked* line: it is for me.
 - `event` — one of `APPROVE`, `REQUEST_CHANGES`, or `COMMENT`
 
 ## Step 2 — Validate Before Formatting

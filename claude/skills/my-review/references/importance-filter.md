@@ -72,7 +72,8 @@ Assign one verdict per finding:
 |---------|------|
 | **KEEP** | Impact is Production/User/System OR cost-of-inaction is Unrecoverable/Hard. Confidence is Verified or Plausible. Worth raising/addressing now. |
 | **DOWNGRADE** | Real concern but lower severity than originally labeled. Move blocking → non-blocking, or finding → question. |
-| **DEFER** | Real and verified, but cost-of-action is high and cost-of-inaction is low/recoverable; or a scope increase no issue covers (see Scope gate). Capture as follow-up, don't act now. |
+| **DEFER** | Real and verified, but cost-of-action is high and cost-of-inaction is low/recoverable. Capture as follow-up, don't act now. |
+| **SCOPE** | A scope increase (see Scope gate). Never blocking and never changes a verdict. Call it out, labeled, and route it by whether an open downstream issue covers it. |
 | **DROP** | Low impact AND cheap to fix later, OR speculative without verification, OR pure preference. Don't raise/address. |
 
 ### Bar rules
@@ -95,13 +96,17 @@ Apply the chosen bar level as a tie-breaker on borderline cases:
 
 We build lean, MVP-first. A finding is in scope only if it asks for what the change's own issue and the repo docs already call for, or for what makes this change correct and safe: a bug, security issue, or regression the change introduces or worsens, or a requirement it misses. A defect in new UI is a bug, not a tweak.
 
-Anything else is a **scope increase**: a UI tweak (layout, copy, styling, extra states) the requirements and design don't call for; an enhancement or generalization beyond the requirement (new options, abstractions, caching, handling for inputs that can't occur); or work another issue already scopes. A scope increase is never KEEP or DOWNGRADE, never blocking, and never affects a verdict.
+Anything else is a **scope increase**: a UI tweak (layout, copy, styling, extra states) the requirements and design don't call for; an enhancement or generalization beyond the requirement (new options, abstractions, caching, handling for inputs that can't occur); or work another issue already scopes. A scope increase is never KEEP or DOWNGRADE, never blocking, and never affects a verdict. It is called out and labeled a scope increase, so no one reads it as a defect.
 
-- An existing issue covers it → DROP, citing that issue as the reason.
-- No issue covers it and it is worth a ticket → DEFER as a potential follow-up: a proposed issue title and one line on why, with no fix for this change.
-- Otherwise → DROP.
+Check the other direction first: if a requirement, the docs, or this change's own correctness needs it, it is a finding, not a scope increase. Mislabeling a bug as optional hides it from the verdict.
 
-To find a covering issue, start with the change's issue, its parent and sub-issues, and the siblings in its milestone and project; then search the team's issues for the behavior. Read a candidate's comments too. An issue in any state covers it only when its description, acceptance criteria, or comments name this specific work, not just the same area. Security and data-loss findings never fall under this gate; the last bullet under Guidelines governs them.
+A scope increase still has to be worth the author's time. It must be concrete, verified against the code, and more than preference. The Hard rules above still DROP a speculative, pure-style, or already-raised one, and the bar's impact test does not apply to it.
+
+- An open downstream issue covers it → SCOPE, tracked in that issue. The caller raises nothing on the PR and comments on that issue instead.
+- No issue covers it → SCOPE, untracked. The caller raises it for the author as entirely optional.
+- Only a closed issue (Done, Canceled, Duplicate) names it → DROP, citing that issue: the team already did it or decided against it.
+
+To find a covering issue, start with the change's issue, its parent and sub-issues, and the siblings in its milestone and project; then search the team's issues for the behavior. Read a candidate's comments too. An issue covers it only when it is open, is downstream of this change (a sub-issue, sibling, or related issue, never this change's own issue or an unrelated backlog ticket), and its description, acceptance criteria, or comments name this specific work, not just the same area. Security and data-loss findings never fall under this gate; the last bullet under Guidelines governs them.
 
 ## Step 4 — Cross-Check for Calibration
 
@@ -132,6 +137,11 @@ Before reporting, scan the verdicts for consistency:
 |---|---------|--------|-----------|
 | 1 | [summary] | High cost-of-action, low cost-of-inaction | [ticket / next-PR / specific plan] |
 
+### Scope increases ([N])
+| # | Suggestion | Tracked in | Why it is worth raising |
+|---|------------|------------|-------------------------|
+| 1 | [summary, file:line] | [ISSUE-ID and link, or "none" (searched: ...)] | [the concrete benefit] |
+
 ### Dropped ([N])
 | # | Finding | Why Dropped |
 |---|---------|-------------|
@@ -143,10 +153,10 @@ Before reporting, scan the verdicts for consistency:
 
 ## Step 6 — Hand Back
 
-When invoked by another skill, return the filtered result as the new working set of findings. The calling skill should use only the **Kept** and **Downgraded** items for downstream action (raising, fixing, posting). **Deferred** items become follow-ups, not actions. **Dropped** items are gone — do not silently resurrect them.
+When invoked by another skill, return the filtered result as the new working set of findings. The calling skill should use only the **Kept** and **Downgraded** items for downstream action (raising, fixing, posting). **Deferred** items become follow-ups, not actions. **Scope increases** are never actions: the caller labels them and routes each by its Tracked in column. **Dropped** items are gone — do not silently resurrect them.
 
 When invoked directly by the user, end with a one-line summary:
-> "Filtered N findings → K kept, D downgraded, F deferred, X dropped. Proceed with the K + D items?"
+> "Filtered N findings → K kept, D downgraded, F deferred, S scope increases, X dropped. Proceed with the K + D items?"
 
 ## Guidelines
 
