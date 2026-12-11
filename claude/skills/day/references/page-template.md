@@ -43,11 +43,16 @@ PL:
 
 Omit `On-call:`, `OOO:`, and `PL:` when empty.
 
+## Checklist and Notes format
+
+- Checklist: one line per item, the Linear ID alone (`ABC-123`) or a few words for work with no ticket.
+- Notes: one line per bucket, IDs only (`Urgent: ABC-1, ABC-2`).
+
 ## Linear Updates entry shapes
 
-Order by significance (Done > transition > in-progress > comments), one line each:
+Order by significance (Done > transition > in-progress > comments), one line each, no timestamps:
 
-- `MCP-32 — In Review → Done; merged 18:06 (<PR>)`
-- `MCP-44 — Backlog → In Progress; PR opened (<PR>)`
-- `MCP-40 — still In Progress; split into MCP-50 / MCP-51`
-- `MCP-12 — left review on PR #1234 (changes requested)`
+- `MCP-32: In Review → Done (<PR>)`
+- `MCP-44: Backlog → In Progress (<PR>)`
+- `MCP-40: still In Progress, split into MCP-50 / MCP-51`
+- `MCP-12: left review on #1234 (changes requested)`
