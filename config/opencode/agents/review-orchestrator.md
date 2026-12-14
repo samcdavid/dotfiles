@@ -109,7 +109,9 @@ For every potential finding, before recording it:
 
 ## Step 5 — Surface targeted questions
 
-Identify concerns where the user has context that you do not. These are not findings — they are questions the calling skill will ask the user.
+Identify concerns where the user has context that you do not. These are not findings — they are questions the calling skill will raise.
+
+Before returning any, try to answer each from the repo's `docs/`, following `~/.claude/skills/my-review/references/answer-from-docs.md`. Reuse the docs already in `requirements_checklist` and read more only for the question at hand. In PR mode read them at `pr_head_sha` through `gh api`, never from the checkout. Return only what the docs leave open. A doc the change breaks is a finding, not a question. Record each question the docs answered under `### Answered from Docs`.
 
 Categories worth surfacing:
 - **New architecture pattern** — first time this team/codebase is doing X. Is there an RFC or precedent?
@@ -160,6 +162,9 @@ stays a suspicion ("may" stays "may").
 ### Targeted Questions
 1. [Concern in one phrase] — [one-line context from the investigation]
    [The specific question]
+
+### Answered from Docs
+- [The question] — [the answer in a few words] ([the `docs/` path])
 
 ### What's Good
 - [Specific positive callout grounded in the diff — not filler]

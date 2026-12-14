@@ -15,7 +15,7 @@
 - `handled elsewhere`: a guard already covers it. Link the guard.
 - `contradicted`: a source says the claim is wrong.
 
-List what `my-review` itself dropped or deferred there too, with `already raised` (link the thread) or `below the bar` (the importance filter's DROP or DEFER; no link needed). A dismissed finding gets no card and no draft comment. A body line is allowed only to validate an `already raised` one, as `review-draft.md` says. The list stays on the page so I can overrule it by adding my own comment in the review section.
+List what `my-review` itself dropped, deferred, or answered there too, with `already raised` (link the thread), `answered in docs` (a question `my-review` answered from the docs instead of raising it; link the doc), or `below the bar` (the importance filter's DROP or DEFER; no link needed). A dismissed finding gets no card and no draft comment. A body line is allowed only to validate an `already raised` one, as `review-draft.md` says. The list stays on the page so I can overrule it by adding my own comment in the review section.
 
 **Safeguards.**
 - Dismiss a security or data-loss finding only on cited evidence, the source or the guard's code, never on judgment. A false positive kept beats a real one missed.

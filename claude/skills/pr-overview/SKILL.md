@@ -29,14 +29,14 @@ Give me a short "what changed and what to look at" summary of $ARGUMENTS. This i
 
 **Review activity (PR only).** Report each reviewer's latest stance (latest review wins), the count of unresolved non-outdated threads, and a factual lean such as "2 approvals, 1 unresolved thread". Count a verdict word stated in a bot's comment text the same as a formal review. Say plainly if there's no activity yet.
 
-**Prepared comments.** Draft author-directed comments, but never post them and never put them to me as questions. Use the formats in `references/categories.md`. In a PR they're inline comments; locally they're a "Pending before PR" checklist. Skip anything an existing thread already raises.
+**Prepared comments.** Draft author-directed comments, but never post them and never put them to me as questions. Use the formats in `references/categories.md`. In a PR they're inline comments; locally they're a "Pending before PR" checklist. Skip anything an existing thread already raises. Before drafting a Clarification, search the repo's `docs/` once for its answer, as `my-review/references/answer-from-docs.md` says, and draft it only if the docs leave it open. This is the one docs read: Lens risks still fetch none.
 
 **Output.**
 1. One or two sentences on what the change does.
 2. Since my last review (PR only).
 3. Each non-empty category as `file:line` plus a one-line plain description.
 4. Lens risks, grouped by lens, each as `file:line`, the risk, and its confidence.
-5. Review activity, then the prepared comments.
+5. Review activity, then the prepared comments, then any Clarification the docs answered (one line each with its `docs/` path, not posted).
 6. A one-line size gauge: files changed and +/- lines.
 
 If I ask for a verdict, or to dig into a risk, point me to `/my-review`.

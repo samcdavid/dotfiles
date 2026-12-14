@@ -104,7 +104,7 @@ Always look for requirements, not only when a ticket is linked. Build one `requi
 - **Project** — description, linked project documents and specs, and stated out-of-scope items.
 - **Team** — team-level documents or conventions that set requirements. If no issue was found, search the team's open issues for one matching the change before concluding none exists.
 
-**Repo docs.** Read the docs for the changed area: specs, ADRs and contracts under `docs/<area>/`, plus the product and convention rules reached from `docs/guides/` `README.md` and `docs/guides/<app>/README.md`. Documented behavior and conventions count as requirements.
+**Repo docs.** Read the docs for the changed area: specs, ADRs and contracts under `docs/<area>/`, plus the product and convention rules reached from `docs/guides/` `README.md` and `docs/guides/<app>/README.md`. In PR Mode read them at the PR head, as `references/answer-from-docs.md` says. Documented behavior and conventions count as requirements.
 
 Leave staging verification out of the checklist, such as a ticket's "verify in staging" criterion. QA owns it, so it is never a finding or a reason to withhold APPROVE.
 
@@ -165,11 +165,13 @@ If the orchestrator returns an `## Error` block naming a missing input, surface 
 
 ## Step 4 — Questions for the Author
 
-Questions raised during review are for the author to clarify, not for me. Don't pause to ask me any. Turn each Targeted Question from the orchestrator, each finding downgraded to a question, and any other open question into a numbered entry for the review's **Questions** section, worded to the author ("Could you clarify...?") even when the orchestrator phrased it for me. I include or exclude each when I edit the review before it is posted.
+Questions raised during review are for the author to clarify, not for me. Don't pause to ask me any. The orchestrator has already tried to answer its Targeted Questions from the repo's `docs/`. Try the same on every question you add (a finding downgraded to a question, here or at Step 6, or any other open question), as `references/answer-from-docs.md` says. What the docs answer is not raised.
+
+Turn each Targeted Question from the orchestrator and each question the docs left open into a numbered entry for the review's **Questions** section, worded to the author ("Could you clarify...?") even when the orchestrator phrased it for me. I include or exclude each when I edit the review before it is posted.
 
 A question that only asks whether to add something beyond the requirements is a scope increase in question form: route it through the Step 6 Scope gate instead of listing it here. A question never blocks: only a verified defect does.
 
-If the orchestrator returned no `### Targeted Questions` block and nothing else is open, skip this step.
+If the orchestrator returned no `### Targeted Questions` block and nothing else is open, skip this step. Carry the orchestrator's `### Answered from Docs` entries, and any you add, into the review.
 
 ## Step 5 — Format the Review
 
@@ -246,6 +248,9 @@ Take the orchestrator's output and the Step 4 questions, and structure the revie
 
 ### What's Good
 - [Specific positive callouts — not filler, real recognition of good decisions]
+
+### Answered from Docs
+- [A question the docs answered, so it was not raised: the question, the answer in a few words, and the `docs/` path. For me, not posted. Omit if none.]
 
 ### Dropped Findings
 - [Findings that failed adversarial self-review — what was considered and why it was dropped]
@@ -391,6 +396,7 @@ Prompts the agent should consider:
 
 - `references/general-checklist.md` — cross-cutting blocking/non-blocking categories. Read by the orchestrator on every invocation.
 - `references/human-acknowledgement.md` — triggers and comment shape for changes a person must confirm. Read in Step 2.
+- `references/answer-from-docs.md` — how a question is answered from the repo's `docs/` before it is raised. Read in Step 4 and by the orchestrator.
 - `references/cross-service-contracts.md` — checklist for cross-service changes. Read by the orchestrator on every invocation.
 - `references/team-review-patterns.md` — team-and-community review patterns distilled from a multi-developer PR mining pass. Created by a separate mining pass; the orchestrator reads it when present.
 - `gotchas.md` — known failure patterns. Both this skill and the orchestrator agent read it.

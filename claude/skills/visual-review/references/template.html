@@ -94,7 +94,7 @@ a.gh::before{content:"\2197\00a0"}
 .vs.confirmed{background:var(--added-bg);color:var(--added)}.vs.contradicted{background:var(--removed-bg);color:var(--removed)}.vs.unsupported{background:var(--modified-bg);color:var(--modified)}
 .vf a,.matrix td a:not(.gh){color:var(--fg);text-decoration:underline dotted}
 .risk a:not(.gh),.matrix a:not(.gh),#acks a:not(.gh),.risk>:not(code) a.gh{position:relative;z-index:1}
-.vs.scope,.vs.elsewhere,.vs.raised,.vs.bar{background:var(--context-bg);color:var(--context)}
+.vs.scope,.vs.elsewhere,.vs.raised,.vs.docs,.vs.bar{background:var(--context-bg);color:var(--context)}
 .lens{margin-left:auto}
 .ctx{list-style:none;margin:0;padding:0}
 .ctx li{background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--fg);padding:6px 12px;margin-bottom:6px}
@@ -340,11 +340,12 @@ summary{cursor:pointer;font-weight:600}
 </ul>
 
 <details id="dismissed" open>
-  <summary>Considered and dismissed (3)</summary>
+  <summary>Considered and dismissed (4)</summary>
   <ul class="ctx">
     <li id="D1"><span class="vs elsewhere">handled elsewhere</span><b>Duplicate has no ownership check.</b> The controller loads the question through the user's own studies before <code>duplicate/1</code> runs. <a href="https://github.com/OWNER/REPO/blob/abc1234/lib/web/questions_controller.ex#L70">lib/web/questions_controller.ex:70</a></li>
     <li id="D2"><span class="vs scope">out of scope</span><b>Duplicate into another account.</b> <a href="https://linear.app/OWNER/issue/ENG-123">ENG-123</a> lists cross-account copying as out of scope.</li>
     <li id="D3"><span class="vs raised">already raised</span><b>No test for the Duplicate button.</b> A thread on <a href="https://github.com/OWNER/REPO/pull/123#discussion_r1000001">DuplicateButton.tsx:12</a> already asks for one.</li>
+    <li id="D4"><span class="vs docs">answered in docs</span><b>Does Duplicate keep the question's tags?</b> <a href="https://github.com/OWNER/REPO/blob/abc1234/docs/guides/questions.md#L40">docs/guides/questions.md:40</a> says a duplicate keeps tags, and the change does.</li>
   </ul>
 </details>
 

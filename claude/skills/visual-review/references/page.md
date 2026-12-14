@@ -9,7 +9,7 @@ The page renders the review `my-review` produced and finds nothing it didn't. Ea
 | Blocking Issues, Non-blocking Suggestions, deep-dive findings, Related-Issue Regression Risks, and the entry-point drift you added | Risk cards anchored to a node, each with its lens chip and `data-lens`. Confidence follows the importance filter: Verified is high, Plausible is medium. A finding with no line in the diff is still a card, and goes in the review body. |
 | Requirements checklist, Requirements Traceability, docs read | The System context list (`context.md`) and each card's verification line (`verify.md`). |
 | Human Acknowledgements | Needs your confirmation, below. |
-| Dropped Findings, DEFERs, and what the context filter drops | Considered and dismissed, a line and a reason chip each (`context.md`). |
+| Dropped Findings, DEFERs, Answered from Docs, and what the context filter drops | Considered and dismissed, a line and a reason chip each (`context.md`). |
 | Questions, What's Good | The review body (`review-draft.md`). |
 | Scope Increases (optional) | Untracked ones go in the review body, tracked ones only in the reply as issue comments (`review-draft.md`). They are not risks, so they get no card and no inline comment. |
 | Verdict and its sentence | The suggested review type (`review-draft.md`). |
