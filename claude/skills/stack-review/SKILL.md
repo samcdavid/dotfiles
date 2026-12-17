@@ -11,7 +11,7 @@ The slices were reviewed one at a time; the final PR shows them all at once. Re-
 - Code a slice review covered is closed: raise nothing about its line-level correctness, style, or naming, except through the four areas below or as a security or data-loss problem.
 - Raise a finding only if it survives `my-review/references/importance-filter.md` at `strict`, Scope gate included.
 - No `review-orchestrator`, research subagents, or lens fan-out. One `rg` or LSP pass per seam.
-- Read-only: follow the PR hard constraints in `my-review/SKILL.md` Step 1 (never check out the branch), and post nothing.
+- Never check out the branch (`my-review/SKILL.md` Step 1 constraints). It posts only the review and issue comments.
 
 **Map the stack.** For the final PR F, read `gh pr view` and `gh api repos/{owner}/{repo}/pulls/{F}/commits --paginate` (capped at 250 commits; say so if hit). The stack's other PRs are the ones in `$ARGUMENTS`; else merged PRs whose base is F's head branch, repeated for each one's head branch (`gh pr list --state merged --base <branch> --json number,headRefName,headRefOid,mergeCommit`); plus any `#N` in F's commit headlines. Show me the map and how you found each PR. Never guess at a PR nothing links.
 
@@ -31,4 +31,4 @@ If a compare's status isn't `ahead` (rebase or force-push), or most commits matc
 
 **Verdict.** Lean toward approving. APPROVE: nothing blocking survives; non-blocking suggestions, questions, and scope increases never hold it. COMMENT: a verified bug, regression, or missing requirement survives, or something couldn't be verified. REQUEST_CHANGES, a very high bar: only a verified security or data-loss issue. Before choosing it, run `adversarial-debate` once on the blockers, and check any "doesn't exist" DROP against the diff (it reads the working tree, per `my-review/gotchas.md`).
 
-**Output.** The verdict in one sentence, then the stack map (PR, branch, reviewed head, what is unreviewed). Findings under Unreviewed delta, Integration, Telemetry, Security, and QA, each with `file:line`, the claim, and its evidence. Scope increases in their own list, routed as `my-review/SKILL.md` Step 6 says. Draft one short comment per finding and a short review body, phrasing a bug as a question to confirm against the requirement. Post only when I say so, following `my-review/references/publishing.md`.
+**Output.** The verdict in one sentence, then the stack map (PR, branch, reviewed head, what is unreviewed). Findings under Unreviewed delta, Integration, Telemetry, Security, and QA, each with `file:line`, the claim, and its evidence. Scope increases in their own list, routed as `my-review/SKILL.md` Step 6 says. Draft one short comment per finding and a short review body, phrasing a bug as a question to confirm against the requirement. Then publish without asking via `my-review/references/publishing.md`, unless I said to hold.

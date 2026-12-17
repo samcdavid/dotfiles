@@ -66,23 +66,14 @@ Known failure patterns and lessons learned. Read before starting work with this 
 - **Why:** The PR branch and the local working tree are different codebases. Checking out the PR pollutes the repo with state the user didn't ask for, leaves the working tree in a non-main state after the review, requires `--force` on rebased/stacked PRs, and accumulates stale refs. Comparing against local `main` produces wrong findings whenever `main` is behind remote — the review will flag fixes that were already merged, or miss conflicts the PR author resolved against newer code.
 - **Source:** Multiple review sessions: `gh pr checkout` leaving repo on PR branch; `pr-*` local branches accumulating across review invocations; research agents reporting fields as missing when the PR diff clearly added them. **2026-05-28 session**: three stale refs (`pr-25809-readonly`, `pr-25834`, `pr-25871`) caught and deleted by the user. Root cause: the constraint was in `review-orchestrator.md` but NOT in `adversarial-debate.md`, and `gh pr checkout:*` is in the global permission allowlist so sub-agents could run it without prompting. Fix: baked the constraint into `adversarial-debate.md` directly so it can't be missed when invoked from a my-review prompt that forgot to repeat the constraint.
 
-### Don't publish reviews until explicitly told — build iteratively across personas
+### Publish once, after the whole review is final
 
 - **Category:** convention
-- **Context:** User requests reviews of the same PR from multiple personas (e.g., architect then backend, or backend then security)
-- **Wrong:** Treating each persona pass as a standalone review and offering to publish after each one. Asking "want me to post this?" after every pass. Publishing a partial review before the user has seen all perspectives.
-- **Right:** Build up findings iteratively across persona passes. Each pass adds to a combined review document. Only publish to the PR when the user explicitly says to post/publish. Between passes, present the findings and wait for the next instruction — the user may want another persona pass, want to edit the review, or want to combine and post.
-- **Why:** Reviews from multiple personas are complementary — a backend finding might be dropped after the architect pass reveals it's consistent with convention, or vice versa. Publishing prematurely means the author sees incomplete or contradictory feedback. The user controls when the review is ready.
-- **Source:** Multi-persona review session where the reviewer offered to post after the first persona pass, then had to combine findings from a second pass into a single coherent review
-
-### Never auto-publish a review — always pause for explicit direction
-
-- **Category:** failure-mode
-- **Context:** Any point in a review session where findings are complete and ready to post
-- **Wrong:** Finishing the review analysis and immediately following `references/publishing.md` (or invoking publish logic directly) without the user saying to post it. This applies to first reviews, re-reviews, and single-persona passes alike.
-- **Right:** Present findings to the user and stop. Wait for explicit direction ("post it", "looks good, publish", "ship it") before publishing. The user may want to edit findings, add context, or hold the review entirely.
-- **Why:** Publishing to GitHub is a visible, hard-to-retract action on a shared system. The reviewer's job is to produce findings — the user decides when and whether to send them. Auto-publishing skips the user's approval gate entirely.
-- **Source:** Re-review session where findings were complete and correct, but the review was published without the user directing it
+- **Context:** Any PR review that publishes itself: first reviews, re-reviews, and reviews built up across several lens or persona passes.
+- **Wrong:** Publishing after a partial pass, posting more than one review for one invocation, or stopping to ask "want me to post this?" once the findings are done.
+- **Right:** Finish every pass, the adversarial challenges, and the verdict, then publish once by following `references/publishing.md` (Step 8). The one exception is a request to hold or draft only.
+- **Why:** Invoking the skill is the ask to post, so a pause is friction. A review published midway shows the author incomplete or contradictory feedback, and it is visible and hard to retract.
+- **Source:** A multi-persona review that offered to post after its first pass.
 
 ### Re-review means full re-review — don't coast on prior approval
 

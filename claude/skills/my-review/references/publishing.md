@@ -4,7 +4,9 @@ Publishes a PR review that has been written in the current conversation to GitHu
 
 ## Prerequisites
 
-A PR review must already exist in the conversation context (typically from `/my-review`). This review should include:
+`my-review` (Step 8), `follow-up-review`, and `stack-review` publish with this file as soon as their review is final, without asking: invoking one is my explicit ask to post. `visual-review` posts its review from its page, and uses this file only for its follow-up issue comments, which it posts only when I say so.
+
+A PR review must already exist in the conversation context. This review should include:
 - A review summary/body
 - File/line specific comments (optional but recommended)
 - A review decision (APPROVE, REQUEST_CHANGES, or COMMENT)
@@ -175,38 +177,9 @@ gh api repos/{owner}/{repo}/issues/{number}/comments \
 Response text"
 ```
 
-## Step 4 — Present for Confirmation
+## Step 4 — Publish Without Pausing
 
-**Always show the user the complete review before publishing.** Format it clearly:
-
-```markdown
-## Review to Publish — PR #{number}
-
-### Review Body ({event})
-{body text}
-
-### Inline Comments ({N})
-1. `path/to/file.ext:LINE` (RIGHT)
-   {comment text, truncated to ~100 chars}
-
-### Thread Replies ({N})
-1. Reply to comment {id} by {user} on `path:line`:
-   > {original comment, truncated}
-   {reply text}
-
-### PR-Level Comments ({N}) [fallback]
-1. Quoting {user}:
-   > {quoted text}
-   {response text}
-
-### Follow-up Issue Comments ({N})
-1. {ISSUE-ID} — {issue title}:
-   {comment text, truncated to ~100 chars}
-
-Publish this review? (y/n)
-```
-
-Do NOT publish without user confirmation.
+Show no preview and ask no y/n: Step 6 is the record of what posted. The one exception is a request to hold or draft only: stop before Step 5 and say so.
 
 ## Step 5 — Publish
 
@@ -272,6 +245,8 @@ One `save_comment` call per drafted comment, with `issueId` and `body`. Before e
 | 422 on review | Line not in diff, invalid path, or malformed JSON | Report which comment failed. Convert to PR-level comment. |
 | 404 on thread reply | Comment ID doesn't exist | Fall back to PR-level quoted comment. |
 | 403 | Insufficient permissions or locked PR | Stop and report to user. |
+| 422 "own pull request" | I authored the PR, and GitHub refuses `APPROVE` and `REQUEST_CHANGES` on it | Resubmit with event `COMMENT` and say so in the report. |
+| 422 "one pending review" | I already have a pending review on this PR (`visual-review` leaves one) | Stop and report. Don't submit or delete it: it may hold edits I haven't posted. |
 | 422 "was submitted too quickly" | Secondary rate limit | Wait 60 seconds and retry once. |
 | 409 | Conflict (rare) | Retry once. |
 

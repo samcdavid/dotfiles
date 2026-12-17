@@ -167,7 +167,7 @@ If the orchestrator returns an `## Error` block naming a missing input, surface 
 
 Questions raised during review are for the author to clarify, not for me. Don't pause to ask me any. The orchestrator has already tried to answer its Targeted Questions from the repo's `docs/`. Try the same on every question you add (a finding downgraded to a question, here or at Step 6, or any other open question), as `references/answer-from-docs.md` says. What the docs answer is not raised.
 
-Turn each Targeted Question from the orchestrator and each question the docs left open into a numbered entry for the review's **Questions** section, worded to the author ("Could you clarify...?") even when the orchestrator phrased it for me. I include or exclude each when I edit the review before it is posted.
+Turn each Targeted Question from the orchestrator and each question the docs left open into a numbered entry for the review's **Questions** section, worded to the author ("Could you clarify...?") even when the orchestrator phrased it for me. Every one goes into the posted review.
 
 A question that only asks whether to add something beyond the requirements is a scope increase in question form: route it through the Step 6 Scope gate instead of listing it here. A question never blocks: only a verified defect does.
 
@@ -210,7 +210,7 @@ Take the orchestrator's output and the Step 4 questions, and structure the revie
 **File:** `path/to/file.ext:LINE`
 **Finding:** [What's wrong and why it matters]
 **Tracked in:** [ISSUE-ID — title](url) — [one line: what in the issue covers this]
-**Comment for the issue:** [the drafted Linear comment, held until I say to post]
+**Comment for the issue:** [the drafted Linear comment, posted in Step 8]
 
 ### Scope Increases (optional)
 [Suggestions beyond this change's requirements, from the Scope gate in Step 6. None blocks or affects the verdict. Omit if none.]
@@ -220,7 +220,7 @@ Take the orchestrator's output and the Step 4 questions, and structure the revie
 
 **Tracked in an issue** — nothing goes on the PR:
 - **Scope increase (optional):** [what it adds] (`path/to/file.ext:LINE` if it has one). **Tracked in:** [ISSUE-ID — title](url) — [one line: what in the issue covers it]
-  **Comment for the issue:** [the drafted Linear comment, held until I say to post]
+  **Comment for the issue:** [the drafted Linear comment, posted in Step 8]
 
 ### Security Deep-Dive
 [Only if the orchestrator returned this block — skip otherwise]
@@ -244,7 +244,7 @@ Take the orchestrator's output and the Step 4 questions, and structure the revie
 [Every trigger from Step 2. Three or fewer: each as its prepared inline comment with `path:line`. More than three: one list here in the body, each with `path:line` and its ask, and no inline comments. In local mode, the "Pending before PR" checklist. Omit only if none fired.]
 
 ### Questions
-1. [Numbered, addressed to the author: a clarification only they can give. I include or exclude each before posting.]
+1. [Numbered, addressed to the author: a clarification only they can give.]
 
 ### What's Good
 - [Specific positive callouts — not filler, real recognition of good decisions]
@@ -313,7 +313,7 @@ For each surviving blocking finding and each scope increase, look for an issue t
 
 A partial match covers only the part it names; the rest stays a finding (or an untracked scope increase). A covered finding is no longer blocking. Move it out of Blocking Issues into **Covered by Follow-up Issues**, with the issue link, one line on what covers it, and a drafted comment for that issue. A covered scope increase stays under **Scope Increases (optional)**, with the same link and comment.
 
-Read the issue's existing comments (`list_comments`) first and draft nothing that already makes the point. The comment links the PR (the branch in local mode), cites `path:line`, and states the case the issue's work must handle. It carries no verdict language. Nothing is posted until I say so (see Never auto-publish).
+Read the issue's existing comments (`list_comments`) first and draft nothing that already makes the point. The comment links the PR (the branch in local mode), cites `path:line`, and states the case the issue's work must handle. It carries no verdict language. Step 8 posts it.
 
 ### Post-Challenge Checklist
 
@@ -377,6 +377,10 @@ Prompts the agent should consider:
 - **ESCALATE** / **DE-ESCALATE** → adopt the agent's recommended verdict and write a one-sentence rationale that names what tipped it. Escalate to REQUEST_CHANGES only on a verified security or data-loss issue; otherwise cap at COMMENT.
 - A coverage claim the agent shows doesn't hold → return that finding to its tier (blocking if it meets the Step 6 bar, else non-blocking), drop its drafted issue comment, and re-propose the verdict.
 
+## Step 8 — Publish
+
+In PR Mode, publish the finished review and its follow-up issue comments by following `references/publishing.md`, without asking and without a preview. Invoking this skill is my explicit ask to post. The event is the Step 7 verdict. Publish once, after Step 7, never after a partial pass or lens. If I said to hold or draft only, skip this step and say so. End with the "Published" report from `publishing.md`; if a part fails, report which and why. Local Mode has nothing to publish.
+
 ## Guidelines
 
 - Every blocking issue MUST include a concrete fix — write the actual replacement code, not a vague description of what to change.
@@ -397,14 +401,11 @@ Prompts the agent should consider:
 - `references/general-checklist.md` — cross-cutting blocking/non-blocking categories. Read by the orchestrator on every invocation.
 - `references/human-acknowledgement.md` — triggers and comment shape for changes a person must confirm. Read in Step 2.
 - `references/answer-from-docs.md` — how a question is answered from the repo's `docs/` before it is raised. Read in Step 4 and by the orchestrator.
+- `references/publishing.md` — how the review and its follow-up issue comments are posted. Read in Step 8.
 - `references/cross-service-contracts.md` — checklist for cross-service changes. Read by the orchestrator on every invocation.
 - `references/team-review-patterns.md` — team-and-community review patterns distilled from a multi-developer PR mining pass. Created by a separate mining pass; the orchestrator reads it when present.
 - `gotchas.md` — known failure patterns. Both this skill and the orchestrator agent read it.
 
 ## Gotchas
 
-Read `gotchas.md` before starting work. The orchestrator agent reads it independently before producing findings. Patterns belonging in this skill's main flow (don't auto-publish, re-review means full re-review) are enforced here; patterns belonging in the deep investigation (lazy imports, cross-service contracts, brand capitalization, PR Mode constraints) are enforced inside the orchestrator.
-
-## Never auto-publish
-
-Producing the final review document is the end of this skill's job. **Do not** run `gh pr review`, any GitHub-mutating command, or post a comment on a Linear issue on your own. Wait for explicit direction ("post it", "looks good, publish", "ship it"); then publish the prepared review and its follow-up issue comments yourself by following `references/publishing.md`. The user may want to edit findings, add context, or hold the review entirely.
+Read `gotchas.md` before starting work. The orchestrator agent reads it independently before producing findings. Patterns belonging in this skill's main flow (publish once, re-review means full re-review) are enforced here; patterns belonging in the deep investigation (lazy imports, cross-service contracts, brand capitalization, PR Mode constraints) are enforced inside the orchestrator.
